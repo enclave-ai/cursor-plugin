@@ -15,7 +15,7 @@ description: Summarize an organization's security posture from Enclave, covering
 
 1. Call `enclave_account_read` with `action: "get"` to confirm the connected organization, your role and integration health.
 2. Call `enclave_repository_read` with `action: "list"` to see connected repositories, open finding counts and PR review coverage. Match the current workspace to an Enclave repository by comparing `git remote get-url origin` with `full_name`, and remember its `slug` for other Enclave tools. Call `enclave_repository_read` with `action: "get"` and `repository: "<slug>"` if you want full details for the current repository.
-3. Call `enclave_finding_read` with `action: "list"` to retrieve open (`verified`) findings. Narrow with `severity` or `query` if needed.
+3. Call `enclave_finding_read` with `action: "list"` to retrieve open (`verified`) findings. Narrow with `severity` or `query` if needed, and follow `next_cursor` via `cursor` when additional pages exist so your severity counts cover all matching findings (or report the `showing n of total` count if you stop early).
 4. Optionally call `enclave_billing_read` to check remaining credits and allowances, or `enclave_repo_scan_read` to check recent repository scan status.
 5. Report, briefly:
    - Connected organization and any missing or unhealthy integrations

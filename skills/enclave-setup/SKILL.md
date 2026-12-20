@@ -28,8 +28,9 @@ description: Set up Enclave for the current workspace. Checks your connected acc
    - Check the repository's `pr_reviews` status from step 2 (or via `enclave_repository_read` `action: "get"` with `repository: "<slug>"`).
    - If PR reviews are off and supported, ask the user before calling `enclave_repository_manage` with `action: "toggle_pr_reviews"`, `repository: "<slug>"`, and `enabled: true`.
 5. **Launch the first scan or workflow.**
-   - Check whether a scan has already run using `enclave_repo_scan_read`.
-   - Ask the user before starting paid work, then launch a repository scan with `enclave_repo_scan_manage` (or start a saved workflow with `enclave_workflow_run_manage` `action: "start"` using the repository's `slug`).
+   - Check whether a scan has already run or is in progress using `enclave_repo_scan_read`.
+   - If a scan is already running or recently completed, report its status and skip launching another unless the user explicitly asks for a new scan.
+   - Otherwise, ask the user before starting paid work, then launch a repository scan with `enclave_repo_scan_manage` (or start a saved workflow with `enclave_workflow_run_manage` `action: "start"` using the repository's `slug`).
 6. **Report setup status and next steps.**
    - Summarize what is connected, whether PR reviews are enabled, and the status of any launched scan.
    - Point to next skills: `enclave-security-overview`, `enclave-fix-finding`, `enclave-pr-security` and `enclave-triage-findings`.
