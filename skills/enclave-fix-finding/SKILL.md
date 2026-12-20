@@ -8,20 +8,21 @@ description: Fix a verified Enclave security finding in the current codebase. It
 ## When to use
 
 - "Fix my critical Enclave findings"
-- "Fix this finding: <org-id>/<finding-id>"
+- "Fix this finding: AbCd12"
 - The user pastes an Enclave finding link
 
 ## Instructions
 
 1. Pick the finding.
-   - If the user gave a finding ID, use it as is. Finding IDs look like `<org-uuid>/<6-char-id>`.
-   - Otherwise call `list_orgs`, then `list_findings` with the `orgId`. The default `status=active` returns only verified findings. Filter with `severity` (`critical`, `high`, ...) and with `query` (a file path or keyword) to keep to findings in this repository. Follow `next_cursor` if you need more pages.
+   - Each MCP connection is scoped to one Enclave organization (call `enclave_account_read` with `action: "get"` if you need to confirm which organization is connected).
+   - If the user gave a finding ID, use it as is. Finding IDs are 6-character prefixes such as `AbCd12` (legacy `<org-uuid>/<prefix>` handles are also accepted in the connected organization).
+   - Otherwise call `enclave_finding_read` with `action: "list"`. Omitting `status` returns `verified` (open, confirmed) findings only. Filter with `severity` (`critical`, `high`, `medium`, `low`) and `query` (a file path or keyword) to narrow to findings in this repository. Pass `next_cursor` as `cursor` if you need more pages.
    - If several findings match, show the top few and let the user choose.
-2. Call `get_finding` with the `findingId`. Read the Summary, Impact, files and, for verified findings, the Proof of Concept.
+2. Call `enclave_finding_read` with `action: "get"` and `findingId` (or `findingIds` for up to 10 findings). Read the Summary, Impact, files and, for `verified` findings, the Proof of Concept.
 3. Open the files the finding lists and confirm the vulnerable code still exists. If it is already fixed, say so and skip to step 6.
 4. Make the smallest change that removes the root cause. Follow the codebase's existing patterns, such as its validation helpers, query builders and auth middleware. Don't just suppress the symptom the proof of concept shows.
 5. Add or update a test that reproduces the proof of concept and fails without the fix. Run the relevant tests.
-6. Summarize the change. Ask the user before calling `update_finding` with `status: "resolved"` and a short `reason` that describes the fix. That change appears in the organization's Enclave activity timeline.
+6. Summarize the change. Ask the user before calling `enclave_finding_manage` with `action: "set_status"`, `findingId`, `status: "resolved"` and a short `reason` that describes the fix. That change appears in the organization's Enclave activity timeline.
 
 ## Safety
 
